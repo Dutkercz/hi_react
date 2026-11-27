@@ -1,6 +1,6 @@
 import type { BackendError } from "@/types/backendError"
 import SpinnerComp from "@/components/spinner/Spinner"
-import { CardDescription, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardTitle } from "@/components/ui/card"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { AxiosError } from "axios"
 import { toast } from "sonner"
@@ -14,7 +14,7 @@ const AdminRoom = () => {
 
     const queryClient = useQueryClient()
 
-    const { data: rooms, isLoading, isError } = useQuery({
+    const { data, isLoading, isError } = useQuery({
         queryKey: ["rooms"],
         queryFn: () => roomService.getAll()
     })
@@ -75,17 +75,16 @@ const AdminRoom = () => {
             <CardTitle className="m-1 text-center text-2xl">Gerenciar Apartamentos</CardTitle>
             <CardDescription className="ml-2 text-center">Editar a configuração dos apartamentos</CardDescription>
             <div className="grid gap-2 m-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-                {rooms?.map((room) => (
+                {data?.rooms?.sort((r1, r2) => Number(r1.roomNumber) - Number(r2.roomNumber)).map((room) => (
                     <div key={room.id} className="p-2 border bg-muted rounded-lg">
                         <AdminRoomCard onSubmitEdit={handleSubmitEdit} onSubmitDelete={handleDeleteRoom}
                         room={room} key={room.id} />
                     </div>
                 ))}
-                <div className="flex items-center justify-center border bg-muted rounded-lg">
+                <Card className="h-47 flex items-center justify-center border bg-muted rounded-lg">
                     <Button
-
                         onClick={handleAddRoom} >Adicionar Apartamento</Button>
-                </div>
+                </Card>
             </div>
         </div>
     )

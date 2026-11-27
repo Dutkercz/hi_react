@@ -5,6 +5,14 @@ export type RoomUpdateRequest = {
     doubleBeds: number
 }
 
+export interface RoomDashboardDto {
+    totalRooms: number;
+    occupiedRooms: number;
+    availableRooms: number;
+    roomsWithPendingPayment: number;
+    rooms: RoomResponse[];
+}
+
 export type RoomResponse = {
     id: number
     roomNumber: string | null

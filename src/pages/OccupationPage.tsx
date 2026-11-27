@@ -4,7 +4,7 @@ import { useOccupationPage } from "@/hooks/useOccupationPage";
 
 const OccupationPage = () => {
 
-  const {...data} = useOccupationPage() 
+  const { ...data } = useOccupationPage()
 
   return (
     <div className="flex m-1 h-full flex-col gap-4 rounded-2xl border border-border/70 bg-card/80 p-4 shadow-sm">
@@ -51,7 +51,7 @@ const OccupationPage = () => {
             ))}
           </div>
 
-          {data.rooms?.map((room) => {
+          {data.roomDashboard?.rooms.map((room) => {
             const roomNumber = String(room.roomNumber)
             const occupiedDays = data.occupiedDaysByRoom.get(roomNumber) ?? new Set<number>()
             const clientNamesByDay = data.clientNamesByRoomAndDay.get(roomNumber) ?? new Map<number, string>()

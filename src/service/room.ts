@@ -1,8 +1,8 @@
 import { axiosService } from "@/service/axiosService"
-import type { RoomResponse, RoomUpdateRequest } from "@/types/room"
+import type { RoomDashboardDto, RoomUpdateRequest } from "@/types/room"
 
 export const roomService = {
-    getAll: async (): Promise<RoomResponse[]> => {
+    getAll: async (): Promise<RoomDashboardDto> => {
         const response = await axiosService.get("/rooms")
         return response.data
     },
