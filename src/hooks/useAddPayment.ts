@@ -37,7 +37,10 @@ export const useAddPayment = ({ room, setOpen }: UseAddPaymentProps) => {
             setOpen(false)
         },
         onError: (error: AxiosError<BackendError[]>) => {
-            toast.error("Erro ao adicionar pagamento: " + error.response?.data[0].detail)
+            const detail = error.response?.data?.[0]?.detail
+            toast.error(detail
+                ? `Erro ao adicionar pagamento: ${detail}`
+                : "Erro ao adicionar pagamento")
         }
     })
 

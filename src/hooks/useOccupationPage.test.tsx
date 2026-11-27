@@ -30,7 +30,13 @@ describe("useOccupationPage", () => {
     beforeEach(() => vi.clearAllMocks())
 
     it("loads rooms and the selected month occupation", async () => {
-        vi.mocked(roomService.getAll).mockResolvedValue([])
+        vi.mocked(roomService.getAll).mockResolvedValue({
+            totalRooms: 0,
+            occupiedRooms: 0,
+            availableRooms: 0,
+            roomsWithPendingPayment: 0,
+            rooms: [],
+        })
         vi.mocked(stayService.monthlyStatusBoard).mockResolvedValue([])
         const { result, queryClient } = setup()
         const now = new Date()
@@ -58,7 +64,13 @@ describe("useOccupationPage", () => {
                 clientName: "João Souza",
             },
         ]
-        vi.mocked(roomService.getAll).mockResolvedValue([])
+        vi.mocked(roomService.getAll).mockResolvedValue({
+            totalRooms: 0,
+            occupiedRooms: 0,
+            availableRooms: 0,
+            roomsWithPendingPayment: 0,
+            rooms: [],
+        })
         vi.mocked(stayService.monthlyStatusBoard).mockImplementation(async (year, month) =>
             year === 2026 && month === 5 ? stays : [],
         )

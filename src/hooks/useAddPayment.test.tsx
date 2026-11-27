@@ -69,7 +69,7 @@ describe("useAddPayment", () => {
 
         act(() => result.current.handleSubmit("R$ 25,00", "PIX"))
 
-        await waitFor(() => expect(stayService.addPaymentAmout).toHaveBeenCalledWith(15, { amount: 25, paymentMethod: "PIX" }))
+        await waitFor(() => expect(stayService.addPaymentAmout).toHaveBeenCalledWith(15, { amount: 25, method: "PIX" }))
         await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false))
         expect(toast.success).toHaveBeenCalledWith("Pagamento registrado com sucesso!")
         queryClient.clear()

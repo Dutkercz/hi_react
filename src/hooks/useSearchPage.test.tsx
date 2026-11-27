@@ -5,7 +5,7 @@ import { vi } from "vitest"
 import { useSearchPage } from "./useSearchPage"
 import { clientService } from "@/service/client"
 
-vi.mock("@/service/admin", () => ({
+vi.mock("@/service/client", () => ({
     clientService: { infoSearch: vi.fn() },
 }))
 

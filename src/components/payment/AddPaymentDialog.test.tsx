@@ -82,7 +82,7 @@ describe("Teste do Componente AddPaymentDialog", () => {
 
         await user.type(fieldValorDoPagamento, "50")
         await user.click(buttonRegistrarPagamento)
-        expect(mockHandleSubmit).toHaveBeenCalledWith("R$ 50,00")
+        expect(mockHandleSubmit).toHaveBeenCalledWith("R$ 50,00", "PIX")
     })
 
     it("limpa o valor quando o pagamento é registrado com sucesso", async () => {
