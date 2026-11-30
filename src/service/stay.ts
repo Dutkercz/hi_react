@@ -1,8 +1,16 @@
 import { axiosService } from "@/service/axiosService"
 import type { StayPayment } from "@/types/payment"
-import type { MonthlyOccupation, RefundPayment, StayRequest } from "@/types/stays"
+import type { MonthlyOccupation, RefundPayment, StayConsumptionRequest, StayDetails, StayRequest } from "@/types/stays"
 
 export const stayService = {
+    getStay: async (id: number, signal?: AbortSignal) => {
+        const response = await axiosService.get<StayDetails>(`/stays/${id}`, { signal })
+        return response.data
+    },
+    addConsumption: async (id: number, items: StayConsumptionRequest[]) => {
+        const response = await axiosService.post<StayDetails>(`/stays/${id}/add-consumption`, items)
+        return response.data
+    },
     newStay: async (data: StayRequest) => {
         const response = await axiosService.post("/stays", data)
         return response.data

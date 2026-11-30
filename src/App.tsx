@@ -14,6 +14,7 @@ import LoginPage from "./pages/LoginPage"
 import MyAccountPage from "./pages/MyAccountPage"
 import RegisterUserPage from "./pages/RegisterUserPage"
 import AdminDailyPrices from "./components/admin/AdminDailyPrices"
+import AdminProducts from "./components/admin/AdminProducts"
 import SearchPage from "./pages/SearchPage"
 import NotFoundPage from "./pages/NotFoundPage"
 import RedefinePasswordPage from "./pages/RedefinePasswordPage"
@@ -54,6 +55,7 @@ const App = () => {
                       <Route path="rooms" element={<AdminRoom />} />
                       <Route path="register-user" element={<RegisterUserPage />} />
                       <Route path="daily-prices" element={<AdminDailyPrices />} />
+                      <Route path="products" element={<AdminProducts />} />
                     </>
                   }
                 />

@@ -6,7 +6,7 @@ import {
     navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
 import { cn } from "@/lib/utils"
-import { Bed, LayoutDashboard, ReceiptText } from "lucide-react"
+import { Bed, LayoutDashboard, Package, ReceiptText } from "lucide-react"
 import { NavLink } from "react-router-dom"
 
 export function AdminNavigation() {
@@ -50,6 +50,19 @@ export function AdminNavigation() {
                     >
                         <ReceiptText className="size-4 transition-transform duration-200 group-hover:scale-110" />
                         Diárias
+                    </NavigationMenuLink>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem>
+                    <NavigationMenuLink
+                        render={<NavLink to="/admin/products" />}
+                        className={cn(
+                            navigationMenuTriggerStyle(),
+                            "group h-auto min-h-10 w-full gap-2 rounded-xl border border-transparent px-2 text-center text-xs text-muted-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:bg-background hover:text-foreground hover:shadow-md data-active:border-primary/20 data-active:bg-primary/10 data-active:text-primary data-active:shadow-sm sm:w-auto sm:px-4 sm:text-sm"
+                        )}
+                    >
+                        <Package className="size-4 transition-transform duration-200 group-hover:scale-110" />
+                        Produtos
                     </NavigationMenuLink>
                 </NavigationMenuItem>
 

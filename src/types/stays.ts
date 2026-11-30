@@ -1,4 +1,25 @@
 import type { PaymentMethod } from "./payment"
+import type { StayResponse } from "./room"
+
+export type StayConsumptionRequest = {
+    productId: number
+    quantity: number
+    paymentMethod?: PaymentMethod
+}
+
+export type StayConsumption = {
+    id: number
+    productId: number
+    productName: string
+    quantity: number
+    unitPrice: number
+    totalPrice: number
+    paymentMethod: PaymentMethod | "WITH_FINANCE_DEPT" | null
+}
+
+export type StayDetails = StayResponse & {
+    consumptions: StayConsumption[]
+}
 
 export type RefundPayment = {
     amount: number

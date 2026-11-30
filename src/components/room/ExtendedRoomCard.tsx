@@ -9,14 +9,16 @@ import AddPaymentDialog from '../payment/AddPaymentDialog'
 import { AlertDialog } from '../ui/alert-dialog'
 import type { RoomResponse } from '@/types/room'
 import AlertDialogModal from '../alert/AlertDialogModal'
+import StayConsumptionPanel from '../stay/StayConsumptionPanel'
 
 type ExtendedRoomCardProps = {
   room: RoomResponse
+  canManageConsumptions?: boolean
 }
 
 const guestOptions = [1, 2, 3, 4] as const
 
-const ExtendedRoomCard = ({ room }: ExtendedRoomCardProps) => {
+const ExtendedRoomCard = ({ room, canManageConsumptions = false }: ExtendedRoomCardProps) => {
   const stay = room.stay
   const [openAddPay, setOpenAddPay] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false)
@@ -93,6 +95,9 @@ const ExtendedRoomCard = ({ room }: ExtendedRoomCardProps) => {
             </div>
           </div>
         }
+        {canManageConsumptions && stay && (
+          <StayConsumptionPanel key={stay.id} stayId={stay.id} active={stay.stayStatus === 'CURRENT'} />
+        )}
       </CardContent>
 
       <CardFooter className='flex flex-col items-center rounded-lg gap-3 m-1'>

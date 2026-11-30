@@ -6,7 +6,7 @@ import {
   SidebarContent, SidebarFooter, SidebarHeader,
   SidebarMenu, SidebarMenuItem
 } from "@/components/ui/sidebar"
-import { ListIcon, ChartBarIcon, FolderIcon, UsersIcon, CircleHelpIcon, SearchIcon, Hotel, UserCog, Bed, ShieldQuestion, UserShield } from "lucide-react"
+import { ListIcon, ChartBarIcon, FolderIcon, UsersIcon, CircleHelpIcon, SearchIcon, Hotel, UserCog, Bed, Package, ShieldQuestion, UserShield } from "lucide-react"
 import NavAccount from "./NavAccount"
 import NavAdmin from "./NavAdmin"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
@@ -61,6 +61,11 @@ const data = {
       title: "Editar Apartamento",
       url: "/admin/rooms",
       icon: <Bed />
+    },
+    {
+      title: "Produtos e estoque",
+      url: "/admin/products",
+      icon: <Package />
     },
     {
       title: "Cadastrar funcionário",
