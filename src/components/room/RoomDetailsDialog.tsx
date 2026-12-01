@@ -11,12 +11,12 @@ import SimpleRoomCard from "./SimpleRoomCard"
 
 type RoomDetailsDialogProps = {
   room: RoomResponse
-  canManageConsumptions: boolean
+  canManageStay: boolean
 }
 
 export default function RoomDetailsDialog({
   room,
-  canManageConsumptions,
+  canManageStay,
 }: RoomDetailsDialogProps) {
   return (
     <Dialog>
@@ -34,10 +34,7 @@ export default function RoomDetailsDialog({
         <DialogTitle className="sr-only">
           Detalhes do apartamento {room.roomNumber ?? "—"}
         </DialogTitle>
-        <ExtendedRoomCard
-          room={room}
-          canManageConsumptions={canManageConsumptions}
-        />
+        <ExtendedRoomCard room={room} canManageStay={canManageStay} />
       </DialogContent>
     </Dialog>
   )

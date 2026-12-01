@@ -1,5 +1,4 @@
 import { useId, useState } from "react"
-import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import StayConsumptionForm from "./StayConsumptionForm"
 import StayConsumptionHistory from "./StayConsumptionHistory"
@@ -32,7 +31,7 @@ export const StayConsumptionPanel = ({
             variant="outline"
             onClick={() => setAdding(true)}
           >
-            <Plus aria-hidden="true" /> Adicionar consumo
+            Adicionar consumo
           </Button>
         )}
       </div>

@@ -23,7 +23,7 @@ const HomePage = () => {
               <RoomDetailsDialog
                 key={room.id}
                 room={room}
-                canManageConsumptions={isLogged}
+                canManageStay={isLogged}
               />
             ))}
           </div>

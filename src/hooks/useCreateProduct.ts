@@ -1,4 +1,5 @@
-import { useRef, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
+import { unformat } from "@react-input/number-format"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { getErrorDetail } from "@/lib/backendError"
@@ -7,6 +8,7 @@ import { productsQuery } from "./useProducts"
 
 export const useCreateProduct = () => {
   const formRef = useRef<HTMLFormElement>(null)
+  const [priceError, setPriceError] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: productService.create,
@@ -28,17 +30,28 @@ export const useCreateProduct = () => {
     if (isPending) return
 
     const fields = new FormData(event.currentTarget)
+    const price = Number(
+      unformat(String(fields.get("price") ?? ""), "pt-BR")
+    )
+    if (!Number.isFinite(price) || price < 0.01 || price > 99999999.99) {
+      setPriceError("Informe um preço entre R$ 0,01 e R$ 99.999.999,99.")
+      return
+    }
+
+    setPriceError(null)
     mutate({
       productName: String(fields.get("productName")).trim(),
-      price: Number(fields.get("price")),
+      price,
       stockQuantity: Number(fields.get("stockQuantity")),
     })
   }
 
-  const formError = isError
-    ? (getErrorDetail(error) ??
-      "Não foi possível cadastrar o produto. Tente novamente.")
-    : null
+  const formError =
+    priceError ??
+    (isError
+      ? (getErrorDetail(error) ??
+        "Não foi possível cadastrar o produto. Tente novamente.")
+      : null)
 
   return { formRef, handleSubmit, isPending, formError }
 }

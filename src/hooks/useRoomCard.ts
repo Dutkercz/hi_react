@@ -78,22 +78,6 @@ export const useRoomCard = (room: RoomResponse) => {
         mutationUpdateStay.mutate()
     }
 
-    const mutationCheckout = useMutation({
-        mutationFn: (stayId: number) => stayService.checkOut(stayId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['rooms'] })
-            toast.success("Sucesso ao realizar checkout")
-        },
-        onError: (erro: AxiosError<BackendError>) => {
-            const mensagemApi = erro.response?.data?.detail || "Erro desconhecido";
-            toast.error("Erro ao realizar checkout: " + mensagemApi)
-        }
-    })
-
-    const handleCheckout = (stayId: number) => {
-        mutationCheckout.mutate(stayId)
-    }
-
     const refundDailyAmountMutation = useMutation({
         mutationFn: ({ stayId, refundAmount }: { stayId: number, refundAmount: RefundPayment }) =>
             stayService.refundAmount(stayId, refundAmount),
@@ -112,6 +96,6 @@ export const useRoomCard = (room: RoomResponse) => {
 
     return {
         handleAddDaily, formatCurrency, roomStatus, roomStatusClasses,
-        stayStatus, dailyPrice, handleUpdateStay, handleCheckout, handleRefundAmount
+        stayStatus, dailyPrice, handleUpdateStay, handleRefundAmount
     }
 }

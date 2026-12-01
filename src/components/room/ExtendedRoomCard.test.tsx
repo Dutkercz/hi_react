@@ -1,10 +1,11 @@
 import { vi } from "vitest";
 import { useRoomCard } from "../../hooks/useRoomCard";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import ExtendedRoomCard from "./ExtendedRoomCard";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import type { RoomResponse } from "@/types/room";
+import { stayService } from "@/service/stay";
 
 vi.mock('../../hooks/useRoomCard', () => ({
     useRoomCard: vi.fn()
@@ -58,7 +59,6 @@ describe("Teste do componente ExtendedRoomCard", () => {
     const mockHandleAddDaily = vi.fn()
     const mockHandleUpdateStay = vi.fn()
     const mockHandleRefundAmount = vi.fn()
-    const mockHandleCheckout = vi.fn()
     const mockFormatCurrency = vi.fn()
 
     const baseHookReturn = {
@@ -73,13 +73,14 @@ describe("Teste do componente ExtendedRoomCard", () => {
             FINISHED: "Finalizada",
         },
         handleUpdateStay: mockHandleUpdateStay,
-        handleCheckout: mockHandleCheckout,
         handleRefundAmount: mockHandleRefundAmount,
     };
 
     beforeEach(() => {
         vi.clearAllMocks()
     })
+
+    afterEach(() => vi.restoreAllMocks())
 
     it("Deve renderizar as informações do apartmaneto", () => {
         vi.mocked(useRoomCard).mockReturnValue(baseHookReturn)
@@ -101,19 +102,24 @@ describe("Teste do componente ExtendedRoomCard", () => {
         expect(screen.getByText("A pagar")).toBeInTheDocument()
     })
 
-    it("Deve chamar a função de checkout corretamente", async () => {
+    it("Mostra o resumo antes de confirmar o checkout", async () => {
         vi.mocked(useRoomCard).mockReturnValue({ ...baseHookReturn, roomStatus: "Ocupado" })
-        renderWithProviders(<ExtendedRoomCard room={mockRoomWithStay} />)
+        vi.spyOn(stayService, "getStay").mockResolvedValue({ ...mockRoomWithStay.stay!, consumptions: [] })
+        const checkout = vi.spyOn(stayService, "checkOut").mockResolvedValue(undefined)
+        renderWithProviders(<ExtendedRoomCard room={mockRoomWithStay} canManageStay />)
 
         const user = userEvent.setup()
 
         const checkoutButton = screen.getByRole("button", { name: /Checkout/i })
         expect(checkoutButton).toBeInTheDocument()
         await user.click(checkoutButton)
-        const confirDialogButton = screen.getByRole("button", { name: /Confirmar/i })
-        expect(confirDialogButton).toBeInTheDocument()
-        await user.click(confirDialogButton)
-        expect(mockHandleCheckout).toHaveBeenCalledWith(1)
+        const dialog = await screen.findByRole("dialog", { name: "Resumo do checkout" })
+        const confirmButton = within(dialog).getByRole("button", { name: "Confirmar checkout" })
+        await waitFor(() => expect(confirmButton).toBeEnabled())
+        expect(checkout).not.toHaveBeenCalled()
+        await user.click(confirmButton)
+        expect(checkout).toHaveBeenCalledWith(1)
+        await waitFor(() => expect(dialog).not.toBeInTheDocument())
     })
 
     it("Deve chamar a função de adicionar diária corretamente", async () => {

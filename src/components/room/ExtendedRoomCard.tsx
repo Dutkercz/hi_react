@@ -6,25 +6,24 @@ import { useState } from 'react'
 import CheckinDialog from '../stay/CheckinDialog'
 import { useRoomCard } from '../../hooks/useRoomCard'
 import AddPaymentDialog from '../payment/AddPaymentDialog'
-import { AlertDialog } from '../ui/alert-dialog'
 import type { RoomResponse } from '@/types/room'
-import AlertDialogModal from '../alert/AlertDialogModal'
 import StayConsumptionPanel from '../stay/StayConsumptionPanel'
+import CheckoutDialog from '../stay/CheckoutDialog'
 
 type ExtendedRoomCardProps = {
   room: RoomResponse
-  canManageConsumptions?: boolean
+  canManageStay?: boolean
 }
 
 const guestOptions = [1, 2, 3, 4] as const
 
-const ExtendedRoomCard = ({ room, canManageConsumptions = false }: ExtendedRoomCardProps) => {
+const ExtendedRoomCard = ({ room, canManageStay = false }: ExtendedRoomCardProps) => {
   const stay = room.stay
   const [openAddPay, setOpenAddPay] = useState(false)
-  const [alertOpen, setAlertOpen] = useState(false)
+  const [checkinOpen, setCheckinOpen] = useState(false)
 
   const { handleAddDaily, formatCurrency, dailyPrice, roomStatus,
-    roomStatusClasses, stayStatus, handleUpdateStay, handleCheckout, handleRefundAmount } = useRoomCard(room)
+    roomStatusClasses, stayStatus, handleUpdateStay, handleRefundAmount } = useRoomCard(room)
 
   return (
 
@@ -95,7 +94,7 @@ const ExtendedRoomCard = ({ room, canManageConsumptions = false }: ExtendedRoomC
             </div>
           </div>
         }
-        {canManageConsumptions && stay && (
+        {canManageStay && stay && (
           <StayConsumptionPanel key={stay.id} stayId={stay.id} active={stay.stayStatus === 'CURRENT'} />
         )}
       </CardContent>
@@ -162,26 +161,17 @@ const ExtendedRoomCard = ({ room, canManageConsumptions = false }: ExtendedRoomC
                 <Button className="flex-1" onClick={() => handleAddDaily(stay.id)}>
                   Adicionar diária
                 </Button>
-                <AlertDialog open={alertOpen} onOpenChange={setAlertOpen}>
-                  <DialogTrigger render={
-                    <Button className="flex-1" variant="destructive"
-                    >
-                      Checkout
-                    </Button>
-                  } />
-                  <AlertDialogModal isOpen={setAlertOpen} id={stay?.id} onConfirm={handleCheckout} title='Checkout'
-                    message={`Realizar checkout do Apartamento ${room.roomNumber}`} />
-                </AlertDialog>
+                <CheckoutDialog key={stay.id} stayId={stay.id} roomNumber={room.roomNumber} canManageStay={canManageStay} />
               </div>
               :
-              <Dialog open={alertOpen} onOpenChange={setAlertOpen}>
+              <Dialog open={checkinOpen} onOpenChange={setCheckinOpen}>
                 <DialogTrigger className="flex-1 flex" render={
                   <Button className="w-full"
-                    onClick={() => setAlertOpen(true)}>
+                    onClick={() => setCheckinOpen(true)}>
                     Checkin
                   </Button>}>
                 </DialogTrigger>
-                <CheckinDialog room={room} setOpen={setAlertOpen} />
+                <CheckinDialog room={room} setOpen={setCheckinOpen} />
               </Dialog>
             }
           </div>

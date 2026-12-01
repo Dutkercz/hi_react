@@ -78,7 +78,6 @@ const renderDialog = () => {
     },
     dailyPrice: { 1: 100, 2: 150, 3: 200, 4: 250 },
     handleUpdateStay: vi.fn(),
-    handleCheckout: vi.fn(),
     handleRefundAmount: vi.fn(),
   })
 

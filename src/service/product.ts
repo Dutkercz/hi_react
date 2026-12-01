@@ -12,4 +12,10 @@ export const productService = {
     const response = await axiosService.post<BarProduct>("/products", product)
     return response.data
   },
+  updateStock: async (id: number, stockQuantity: number) => {
+    const response = await axiosService.patch<BarProduct>(`/products/${id}`, {
+      stockQuantity,
+    })
+    return response.data
+  },
 }

@@ -1,9 +1,9 @@
-import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useCreateProduct } from "@/hooks/useCreateProduct"
+import { InputNumberFormat } from "@react-input/number-format"
 
 export default function ProductRegistrationForm() {
   const { formRef, handleSubmit, isPending, formError } = useCreateProduct()
@@ -28,14 +28,16 @@ export default function ProductRegistrationForm() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="product-price">Preço unitário (R$)</Label>
-              <Input
+              <InputNumberFormat
+                component={Input}
                 id="product-price"
                 name="price"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                max="99999999.99"
-                step="0.01"
+                locales="pt-BR"
+                format="currency"
+                currency="BRL"
+                maximumFractionDigits={2}
+                minimumFractionDigits={2}
+                autoComplete="off"
                 required
               />
             </div>
@@ -60,7 +62,6 @@ export default function ProductRegistrationForm() {
             </p>
           )}
           <Button type="submit" disabled={isPending}>
-            <Plus aria-hidden="true" />{" "}
             {isPending ? "Cadastrando…" : "Cadastrar produto"}
           </Button>
         </form>
