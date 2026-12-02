@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios"
 import type { BackendError } from "@/types/backendError"
 
-export function getErrorDetail(error: unknown) {
+export const getErrorDetail = (error: unknown) => {
   if (!isAxiosError<BackendError | BackendError[]>(error)) return undefined
 
   const problem = error.response?.data

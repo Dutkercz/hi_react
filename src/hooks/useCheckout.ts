@@ -3,7 +3,26 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { getErrorDetail } from "@/lib/backendError"
 import { stayService } from "@/service/stay"
+import type { StayDetails } from "@/types/stays"
 import { stayDetailsKey, useStayDetails } from "./useStayDetails"
+
+const isBalanceSettled = (stay: StayDetails) =>
+  stay.isPaid && stay.remainingPrice === 0
+
+export const useCheckoutSummary = (stay: StayDetails) => {
+  const consumptions = stay.consumptions ?? []
+  const consumptionTotal = consumptions.reduce(
+    (total, { totalPrice }) => total + totalPrice,
+    0
+  )
+  const hasCredit = stay.remainingPrice < 0
+  const settled = isBalanceSettled(stay)
+  const settlementMessage = hasCredit
+    ? "Devolva o crédito no card da hospedagem antes de confirmar o checkout."
+    : "Registre o pagamento no card da hospedagem antes de confirmar o checkout."
+
+  return { consumptions, consumptionTotal, hasCredit, settled, settlementMessage }
+}
 
 export const useCheckout = (stayId: number, canManageStay: boolean) => {
   const [open, setOpen] = useState(false)
@@ -31,8 +50,7 @@ export const useCheckout = (stayId: number, canManageStay: boolean) => {
     details.fetchStatus === "idle" &&
     !checkout.isPending &&
     stay?.stayStatus === "CURRENT" &&
-    stay.isPaid &&
-    stay.remainingPrice === 0
+    isBalanceSettled(stay)
 
   const changeOpen = (next: boolean) => {
     if (checkout.isPending) return

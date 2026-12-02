@@ -14,10 +14,10 @@ type RoomDetailsDialogProps = {
   canManageStay: boolean
 }
 
-export default function RoomDetailsDialog({
+const RoomDetailsDialog = ({
   room,
   canManageStay,
-}: RoomDetailsDialogProps) {
+}: RoomDetailsDialogProps) => {
   return (
     <Dialog>
       <DialogTrigger
@@ -39,3 +39,5 @@ export default function RoomDetailsDialog({
     </Dialog>
   )
 }
+
+export default RoomDetailsDialog

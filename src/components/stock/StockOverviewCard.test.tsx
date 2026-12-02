@@ -11,7 +11,7 @@ const products: BarProduct[] = [
   { id: 12, productName: "Coca-Cola lata", price: 7, stockQuantity: 0 },
 ]
 
-function renderStockOverview() {
+const renderStockOverview = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })

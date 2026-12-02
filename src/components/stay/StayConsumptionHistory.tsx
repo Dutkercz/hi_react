@@ -3,7 +3,7 @@ import { useFormatCurrency } from "@/hooks/useFormatCurrency"
 import { useStayDetails } from "@/hooks/useStayDetails"
 import { paymentLabels } from "@/lib/stayConsumptionPayment"
 
-export default function StayConsumptionHistory({ stayId }: { stayId: number }) {
+const StayConsumptionHistory = ({ stayId }: { stayId: number }) => {
   const formatCurrency = useFormatCurrency()
   const details = useStayDetails(stayId)
   const consumptions = details.data?.consumptions ?? []
@@ -66,3 +66,5 @@ export default function StayConsumptionHistory({ stayId }: { stayId: number }) {
     </>
   )
 }
+
+export default StayConsumptionHistory

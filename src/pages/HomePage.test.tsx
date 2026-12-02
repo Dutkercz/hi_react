@@ -74,7 +74,7 @@ describe("Consumos no card da hospedagem", () => {
 
   afterEach(() => vi.restoreAllMocks())
 
-  async function openApartment() {
+  const openApartment = async () => {
     const user = userEvent.setup()
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },

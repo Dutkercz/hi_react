@@ -11,8 +11,7 @@ import NavAccount from "./NavAccount"
 import NavAdmin from "./NavAdmin"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { useUser } from "@/hooks/useUser"
-import { useQuery } from "@tanstack/react-query"
-import { userService } from "@/service/user"
+import { useUserImage } from "@/hooks/useUserImage"
 import { Button } from "../ui/button"
 import { useAuth } from "@/hooks/useAuth"
 import { Separator } from "../ui/separator"
@@ -82,17 +81,12 @@ const data = {
   ]
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
   const user = useUser()
   const { logout } = useAuth()
   const [isOpen, setIsOpen] = useState<boolean>(false)
 
-  const { data: userImg } = useQuery({
-    queryKey: ["user-img", user.data?.email],
-    queryFn: () => userService.getImg(),
-    enabled: !!user.data,
-    staleTime: Infinity,
-  })
+  const { data: userImg } = useUserImage(user.data?.email)
   const userData = user.data
   return (
     <Sidebar

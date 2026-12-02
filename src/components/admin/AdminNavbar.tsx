@@ -3,13 +3,13 @@ import {
     NavigationMenuItem,
     NavigationMenuLink,
     NavigationMenuList,
-    navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
+import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu-variants"
 import { cn } from "@/lib/utils"
 import { Bed, LayoutDashboard, Package, ReceiptText } from "lucide-react"
 import { NavLink } from "react-router-dom"
 
-export function AdminNavigation() {
+export const AdminNavigation = () => {
     return (
         <NavigationMenu 
         className="mx-auto w-full max-w-none border-b border-border px-2 py-2">

@@ -20,11 +20,11 @@ type CheckoutDialogProps = {
   canManageStay: boolean
 }
 
-export default function CheckoutDialog({
+const CheckoutDialog = ({
   stayId,
   roomNumber,
   canManageStay,
-}: CheckoutDialogProps) {
+}: CheckoutDialogProps) => {
   const {
     open,
     changeOpen,
@@ -124,3 +124,5 @@ export default function CheckoutDialog({
     </Dialog>
   )
 }
+
+export default CheckoutDialog

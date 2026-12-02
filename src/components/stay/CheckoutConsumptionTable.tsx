@@ -11,11 +11,11 @@ import { useFormatCurrency } from "@/hooks/useFormatCurrency"
 import { paymentLabels } from "@/lib/stayConsumptionPayment"
 import type { StayConsumption } from "@/types/stays"
 
-export default function CheckoutConsumptionTable({
+const CheckoutConsumptionTable = ({
   consumptions,
 }: {
   consumptions: StayConsumption[]
-}) {
+}) => {
   const formatCurrency = useFormatCurrency()
 
   return (
@@ -70,3 +70,5 @@ export default function CheckoutConsumptionTable({
     </Card>
   )
 }
+
+export default CheckoutConsumptionTable

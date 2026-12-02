@@ -1,8 +1,9 @@
 import { userService } from "@/service/user"
 import type { UserResponse } from "@/types/user"
-import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query"
+import { useQueryClient, useMutation } from "@tanstack/react-query"
 import { useState, useRef, useEffect, type ChangeEvent } from "react"
 import { toast } from "sonner"
+import { useUserImage } from "./useUserImage"
 
 type UseMyAccountPageProps = {
     user : UserResponse | undefined
@@ -14,13 +15,7 @@ export const useMyAccountPage = ({ user }: UseMyAccountPageProps) => {
     const fileInputRef = useRef<HTMLInputElement>(null)
     const queryClient = useQueryClient()
 
-    const currentImage = useQuery({
-        queryKey: ["user-img", user?.email],
-        queryFn: userService.getImg,
-        enabled: Boolean(user),
-        staleTime: Infinity,
-        retry: false
-    })
+    const currentImage = useUserImage(user?.email, false)
 
     useEffect(() => {
         return () => {
@@ -35,7 +30,8 @@ export const useMyAccountPage = ({ user }: UseMyAccountPageProps) => {
             setPreviewUrl(null)
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["user"] }),
-                queryClient.invalidateQueries({ queryKey: ["user-img"] })
+                queryClient.invalidateQueries({ queryKey: ["user-img"] }),
+                queryClient.invalidateQueries({ queryKey: ["users"] })
             ])
             toast.success("Imagem enviada com sucesso.")
         },

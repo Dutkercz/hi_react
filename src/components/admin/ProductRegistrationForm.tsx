@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label"
 import { useCreateProduct } from "@/hooks/useCreateProduct"
 import { InputNumberFormat } from "@react-input/number-format"
 
-export default function ProductRegistrationForm() {
+const ProductRegistrationForm = () => {
   const { formRef, handleSubmit, isPending, formError } = useCreateProduct()
 
   return (
@@ -69,3 +69,5 @@ export default function ProductRegistrationForm() {
     </Card>
   )
 }
+
+export default ProductRegistrationForm

@@ -1,11 +1,11 @@
 import { Button } from '../ui/button'
 import { DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
 import { Field, FieldContent, FieldError, FieldGroup, FieldLabel, FieldSet, FieldTitle } from '../ui/field'
-import { Controller, useFieldArray } from "react-hook-form"
+import { Controller } from "react-hook-form"
 import { Input } from '../ui/input'
 import { useStayRequest } from '@/hooks/useStayRequest'
+import { useStayGuestFields } from '@/hooks/useStayGuestFields'
 import InputMask from '@react-input/mask/InputMask'
-import { useEffect } from 'react'
 import { useRoomCard } from '../../hooks/useRoomCard'
 import { Checkbox } from '../ui/checkbox'
 import type { RoomResponse } from '@/types/room'
@@ -26,29 +26,7 @@ const CheckinDialog = ({ setOpen, room }: ManageRoomProps) => {
     handleClose, handleCpfSearch, form, subtmitStay, stayPending } = useStayRequest(room.id, setOpen)
 
 
-  const { fields: stayGuestFields, append: appendStayGuest, remove: removeStayGuest } = useFieldArray({
-    control: form.control,
-    name: "stayGuests",
-  })
-
-  const totalGuests = form.watch("totalGuests")
-
-  useEffect(() => {
-    const currentCount = stayGuestFields.length
-    const desiredCount = Math.max(0, (totalGuests ?? 1) - 1)
-
-    if (desiredCount > currentCount) {
-      for (let i = currentCount; i < desiredCount; i += 1) {
-        appendStayGuest({ name: "" })
-      }
-    }
-
-    if (desiredCount < currentCount) {
-      for (let i = currentCount; i > desiredCount; i -= 1) {
-        removeStayGuest(i - 1)
-      }
-    }
-  }, [totalGuests, stayGuestFields.length, appendStayGuest, removeStayGuest])
+  const { totalGuests, stayGuestFields } = useStayGuestFields(form)
 
   return (
     <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

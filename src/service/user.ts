@@ -1,10 +1,28 @@
-import type { RecoveryPwDto, UserRequest, UserResponse } from "@/types/user"
+import type { RecoveryPwDto, TeamMember, TeamMemberUpdate, UserRequest, UserResponse } from "@/types/user"
 import { axiosService } from "./axiosService"
 
 export const userService = {
     me: async () : Promise<UserResponse> => {
         const response = await axiosService.get("/users")
         return response.data 
+    },
+    listTeam: async (signal?: AbortSignal) => {
+        const response = await axiosService.get<TeamMember[]>("/users/team", { signal })
+        return response.data
+    },
+    updateTeamMember: async (id: number, data: TeamMemberUpdate) => {
+        const response = await axiosService.put<TeamMember>(`/users/team/${id}`, data)
+        return response.data
+    },
+    deleteTeamMember: async (id: number) => {
+        await axiosService.delete(`/users/team/${id}`)
+    },
+    getTeamMemberPhoto: async (id: number, signal?: AbortSignal) => {
+        const response = await axiosService.get<Blob>(`/users/team/${id}/photo`, {
+            responseType: "blob",
+            signal,
+        })
+        return response.data
     },
     uploadImage: async (image: File) => {
         const formData = new FormData()

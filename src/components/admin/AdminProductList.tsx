@@ -1,58 +1,25 @@
-import { useState, type FormEvent } from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Edit } from "lucide-react"
-import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useAdminProductList } from "@/hooks/useAdminProductList"
 import { useFormatCurrency } from "@/hooks/useFormatCurrency"
-import { productsQuery, useProducts } from "@/hooks/useProducts"
-import { getErrorDetail } from "@/lib/backendError"
-import { productService } from "@/service/product"
-import type { BarProduct } from "@/types/product"
 
-export default function AdminProductList() {
+const AdminProductList = () => {
   const formatCurrency = useFormatCurrency()
-  const catalog = useProducts()
-  const queryClient = useQueryClient()
-  const [selectedProduct, setSelectedProduct] = useState<BarProduct | null>(null)
-  const [stockQuantity, setStockQuantity] = useState("")
-  const updateStock = useMutation({
-    mutationFn: ({ id, quantity }: { id: number; quantity: number }) =>
-      productService.updateStock(id, quantity),
-    onSuccess: async (updatedProduct) => {
-      await queryClient.cancelQueries({ queryKey: productsQuery.queryKey })
-      queryClient.setQueryData<BarProduct[]>(
-        productsQuery.queryKey,
-        (current) =>
-          current?.map((product) =>
-            product.id === updatedProduct.id ? updatedProduct : product
-          )
-      )
-      void queryClient.invalidateQueries({ queryKey: productsQuery.queryKey })
-      setSelectedProduct(null)
-      toast.success("Estoque atualizado com sucesso!")
-    },
-  })
-
-  const openUpdateDialog = (product: BarProduct) => {
-    setStockQuantity(String(product.stockQuantity))
-    updateStock.reset()
-    setSelectedProduct(product)
-  }
-
-  const handleUpdateStock = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!selectedProduct || updateStock.isPending) return
-
-    const quantity = Number(stockQuantity)
-    if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > 2147483647)
-      return
-
-    updateStock.mutate({ id: selectedProduct.id, quantity })
-  }
+  const {
+    catalog,
+    selectedProduct,
+    stockQuantity,
+    openUpdateDialog,
+    changeUpdateDialog,
+    changeStockQuantity,
+    handleUpdateStock,
+    isPending,
+    error,
+  } = useAdminProductList()
 
   return (
     <Card className="self-start">
@@ -119,9 +86,7 @@ export default function AdminProductList() {
       </CardContent>
       <Dialog
         open={selectedProduct !== null}
-        onOpenChange={(open) => {
-          if (!open && !updateStock.isPending) setSelectedProduct(null)
-        }}
+        onOpenChange={changeUpdateDialog}
       >
         <DialogContent>
           <DialogTitle>
@@ -140,21 +105,17 @@ export default function AdminProductList() {
                 step="1"
                 required
                 value={stockQuantity}
-                onChange={(event) => {
-                  setStockQuantity(event.target.value)
-                  updateStock.reset()
-                }}
-                disabled={updateStock.isPending}
+                onChange={(event) => changeStockQuantity(event.target.value)}
+                disabled={isPending}
               />
             </div>
-            {updateStock.isError && (
+            {error && (
               <p role="alert" className="text-sm text-destructive">
-                {getErrorDetail(updateStock.error) ??
-                  "Não foi possível atualizar o estoque. Tente novamente."}
+                {error}
               </p>
             )}
-            <Button type="submit" disabled={updateStock.isPending}>
-              {updateStock.isPending ? "Salvando…" : "Salvar estoque"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Salvando…" : "Salvar estoque"}
             </Button>
           </form>
         </DialogContent>
@@ -162,3 +123,5 @@ export default function AdminProductList() {
     </Card>
   )
 }
+
+export default AdminProductList

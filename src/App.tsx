@@ -18,6 +18,7 @@ import AdminProducts from "./components/admin/AdminProducts"
 import SearchPage from "./pages/SearchPage"
 import NotFoundPage from "./pages/NotFoundPage"
 import RedefinePasswordPage from "./pages/RedefinePasswordPage"
+import TeamPage from "./pages/TeamPage"
 
 
 const App = () => {
@@ -42,6 +43,11 @@ const App = () => {
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/search" element={<SearchPage />} />
+                <Route path="/employes" element={
+                  <ProtectedRoute>
+                    <TeamPage />
+                  </ProtectedRoute>
+                } />
                 <Route path="/recovery-new-password" element={<RedefinePasswordPage />} />
                 <Route path="*" element={<NotFoundPage />} />
 

@@ -2,10 +2,7 @@ import type { ClientResponse } from "@/types/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card"
 import { Eye, UserRound } from "lucide-react"
 import { Button } from "../ui/button"
-import { useState } from "react"
 import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog"
-import { useQuery } from "@tanstack/react-query"
-import { clientService } from "@/service/client"
 import { Badge } from "../ui/badge"
 import {
   Table,
@@ -16,6 +13,7 @@ import {
   TableRow,
 } from "../ui/table"
 import { useFormatCurrency } from "@/hooks/useFormatCurrency"
+import { useClientDetails } from "@/hooks/useClientDetails"
 
 type SearchResultCardProps = {
   res: ClientResponse
@@ -23,7 +21,7 @@ type SearchResultCardProps = {
 
 export const SearchResultCard = ({ res }: SearchResultCardProps) => {
   const format = useFormatCurrency()
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, userDetail, latestStays } = useClientDetails(res.id)
 
   const stayStatus = {
     CURRENT: "Em andamento",
@@ -35,21 +33,6 @@ export const SearchResultCard = ({ res }: SearchResultCardProps) => {
     ACTIVE: "Ativo",
     INACTIVE: "Inativo"
   } as const
-
-  const userDetail = useQuery({
-    queryKey: ["userDetail"],
-    queryFn: () => {
-      return clientService.clientDetails(res.id)
-    },
-    enabled: open,
-  })
-
-  const latestStays = userDetail.data?.stays
-    .slice()
-    .sort((firstStay, secondStay) =>
-      new Date(secondStay.checkIn).getTime() - new Date(firstStay.checkIn).getTime()
-    )
-    .slice(0, 10) ?? []
 
   return (
     <CardContent

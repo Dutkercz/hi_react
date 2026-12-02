@@ -4,17 +4,13 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAuth } from '@/hooks/useAuth'
+import { useLoginPage } from '@/hooks/useLoginPage'
 import { cn } from 'cn'
-import { useState, type BaseSyntheticEvent } from 'react'
 import { Controller } from 'react-hook-form'
 import { Navigate } from 'react-router-dom'
 
 const LoginPage = ({ className, ...props }: React.ComponentProps<"div">) => {
-  //const navigate = useNavigate()
-  const { form, isLoading, login, isLogged, recoveryPwEmail } = useAuth()
-  const [email, setEmail] = useState("")
-  const [sendMailModal, openSendMailModal] = useState(false)
+  const { form, isLoading, login, isLogged, email, setEmail, sendMailModal, openSendMailModal, sendRecoveryEmail } = useLoginPage()
 
   if (isLogged) return <Navigate to="/" replace={true} />
 
@@ -80,7 +76,7 @@ const LoginPage = ({ className, ...props }: React.ComponentProps<"div">) => {
                                     <Input
                                       id="email"
                                       value={email}
-                                      onChange={(e: BaseSyntheticEvent) => setEmail(e.target.value)}
+                                      onChange={(event) => setEmail(event.target.value)}
                                       type="email"
                                       placeholder="mail@example.com"
                                       required
@@ -90,11 +86,7 @@ const LoginPage = ({ className, ...props }: React.ComponentProps<"div">) => {
                               </CardContent>
                               <CardFooter className="flex-col gap-2">
                                 <Button type="button" disabled={isLoading || !email}
-                                  onClick={() => {
-                                    recoveryPwEmail(email)
-                                    setEmail("")
-                                    openSendMailModal(false)
-                                  }}
+                                  onClick={sendRecoveryEmail}
                                   className="w-full">
                                   Enviar
                                 </Button>

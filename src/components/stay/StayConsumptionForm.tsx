@@ -13,10 +13,10 @@ type StayConsumptionFormProps = {
   onClose: () => void
 }
 
-export default function StayConsumptionForm({
+const StayConsumptionForm = ({
   stayId,
   onClose,
-}: StayConsumptionFormProps) {
+}: StayConsumptionFormProps) => {
   const paymentId = useId()
   const formatCurrency = useFormatCurrency()
   const {
@@ -125,3 +125,5 @@ export default function StayConsumptionForm({
     </form>
   )
 }
+
+export default StayConsumptionForm

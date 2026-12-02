@@ -11,7 +11,7 @@ type RoomOverviewProps = {
   dashboard?: RoomDashboardDto
 }
 
-export default function RoomOverview({ dashboard }: RoomOverviewProps) {
+const RoomOverview = ({ dashboard }: RoomOverviewProps) => {
   return (
     <CardHeader className="mb-4">
       <CardTitle className="text-center text-xl">Visão geral</CardTitle>
@@ -47,3 +47,5 @@ export default function RoomOverview({ dashboard }: RoomOverviewProps) {
     </CardHeader>
   )
 }
+
+export default RoomOverview

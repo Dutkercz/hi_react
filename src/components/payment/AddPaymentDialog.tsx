@@ -1,16 +1,14 @@
+import { useAddPaymentDialog } from "@/hooks/useAddPaymentDialog"
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog"
 import { DialogClose, DialogFooter } from "../ui/dialog"
 import { Input } from "../ui/input"
-import { useState } from "react"
 import { InputNumberFormat } from '@react-input/number-format'
 import { Button } from "../ui/button"
 import { CreditCardIcon, WalletCardsIcon } from "lucide-react"
-import { useAddPayment } from "../../hooks/useAddPayment"
 import type { RoomResponse } from "@/types/room"
 import { Field, FieldLegend, FieldSet } from "../ui/field"
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group"
 import { Label } from "../ui/label"
-import type { PaymentMethod } from "@/types/payment"
 
 type AddPaymentDialogProps = {
     setOpen: (v: boolean) => void
@@ -19,17 +17,8 @@ type AddPaymentDialogProps = {
 
 const AddPaymentDialog = ({ setOpen, room }: AddPaymentDialogProps) => {
     
-    const [amount, setAmount] = useState("")
-    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PIX")
-    const setOpenAndReset = (open: boolean) => {
-        if (!open) {
-            setAmount("")
-        }
-        setOpen(open)
-    }
-    const { handleSubmit, formatCurrency, remainingPrice, isPending } =
-                            useAddPayment({ room, setOpen: setOpenAndReset })
-    
+    const { amount, setAmount, paymentMethod, setPaymentMethod, formatCurrency, remainingPrice, isPending, submit } = useAddPaymentDialog(room, setOpen)
+
     return (
         <DialogContent className="gap-5 sm:max-w-md">
             <DialogHeader className="space-y-2 pr-8">
@@ -106,7 +95,7 @@ const AddPaymentDialog = ({ setOpen, room }: AddPaymentDialogProps) => {
                 <DialogClose render={<Button type="button" variant="outline" onClick={() => setAmount("")} />}>
                     Cancelar
                 </DialogClose>
-                <Button type="button" onClick={() => handleSubmit(amount, paymentMethod)} disabled={isPending}>
+                <Button type="button" onClick={submit} disabled={isPending}>
                     <WalletCardsIcon />
                     {isPending ? "Registrando..." : "Registrar pagamento"}
                 </Button>

@@ -12,7 +12,7 @@ vi.mock("@/hooks/useUser", () => ({
   useUser: () => ({ data: account, isPending: false, isError: false }),
 }))
 
-function renderAdmin(role: UserRole = "ADMIN") {
+const renderAdmin = (role: UserRole = "ADMIN") => {
   account.role = role
   const user = userEvent.setup()
   const client = new QueryClient({

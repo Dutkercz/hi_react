@@ -31,7 +31,7 @@ export const useRegisterUserForm = () => {
             form.reset()
             queryClient.invalidateQueries({queryKey: ["user"]})
             queryClient.invalidateQueries({queryKey: ["users"]})
-            navigate("/")
+            navigate("/employes")
         },
         onError: (error: AxiosError<BackendError>) => {
             toast.error("Erro ao cadastrar novo usuário: " + error.response?.data.detail)

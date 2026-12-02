@@ -11,13 +11,13 @@ type StayConsumptionProductRowProps = {
   changeQuantity: (productId: number, delta: -1 | 1) => void
 }
 
-export default function StayConsumptionProductRow({
+const StayConsumptionProductRow = ({
   product,
   quantity,
   isSubmitting,
   catalogUnavailable,
   changeQuantity,
-}: StayConsumptionProductRowProps) {
+}: StayConsumptionProductRowProps) => {
   const formatCurrency = useFormatCurrency()
   const { id, productName: label, stockQuantity: stock } = product
 
@@ -61,3 +61,5 @@ export default function StayConsumptionProductRow({
     </li>
   )
 }
+
+export default StayConsumptionProductRow

@@ -32,7 +32,7 @@ const stay: StayDetails = {
   ],
 }
 
-async function openCheckout(canManageStay = true) {
+const openCheckout = async (canManageStay = true) => {
   const user = userEvent.setup()
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },

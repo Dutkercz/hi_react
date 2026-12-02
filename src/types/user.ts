@@ -22,3 +22,14 @@ export type RecoveryPwDto = {
 }
 
 export type UserRole = "ADMIN" | "USER"
+
+export type TeamMemberUpdate = UserResponse & {
+    active: boolean
+}
+
+export type TeamMember = TeamMemberUpdate & {
+    id: number
+    createdAt: string
+    updatedAt: string | null
+    hasPhoto: boolean
+}

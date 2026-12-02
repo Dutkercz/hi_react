@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import { useState, type BaseSyntheticEvent } from "react"
+import { useState } from "react"
 import { AlertDialog } from "@/components/ui/alert-dialog"
 import { DialogTrigger } from "@/components/ui/dialog"
 import type { RoomResponse, RoomUpdateRequest } from "@/types/room"
 import AlertDialogModal from "../alert/AlertDialogModal"
 import { Trash2 } from "lucide-react"
 import { CardTitle } from "../ui/card"
+import { useAdminRoomForm } from "@/hooks/useAdminRoomForm"
 type AdminRoomCardType = {
   room: RoomResponse
   onSubmitEdit: (id: number, roomUpdate: RoomUpdateRequest) => void
@@ -16,8 +17,8 @@ type AdminRoomCardType = {
 
 const AdminRoomCard = ({ room, onSubmitEdit, onSubmitDelete }: AdminRoomCardType) => {
 
-  const [singleBeds, setSingleBeds] = useState(room.singleBeds)
-  const [doubleBeds, setDoubleBeds] = useState(room.doubleBeds)
+  const { singleBeds, setSingleBeds, doubleBeds, setDoubleBeds, confirmEdit } =
+    useAdminRoomForm(room, onSubmitEdit)
   const [alertOpen, setAlertOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -51,7 +52,7 @@ const AdminRoomCard = ({ room, onSubmitEdit, onSubmitDelete }: AdminRoomCardType
             type="text"
             className="w-20 text-center mt-2 border rounded-sm p-1.5 bg-background "
             value={singleBeds}
-            onChange={(e: BaseSyntheticEvent) => setSingleBeds(e.target.value)}
+            onChange={(event) => setSingleBeds(event.target.value)}
           />
         </div>
 
@@ -64,7 +65,7 @@ const AdminRoomCard = ({ room, onSubmitEdit, onSubmitDelete }: AdminRoomCardType
             type="text"
             className="w-20 text-center mt-2 border rounded-sm p-1.5 bg-background"
             value={doubleBeds}
-            onChange={(e: BaseSyntheticEvent) => setDoubleBeds(e.target.value)}
+            onChange={(event) => setDoubleBeds(event.target.value)}
           />
         </div>
       </div>
@@ -76,10 +77,7 @@ const AdminRoomCard = ({ room, onSubmitEdit, onSubmitDelete }: AdminRoomCardType
               Atualizar
             </Button>
           } />
-          <AlertDialogModal key={room.id} isOpen={setAlertOpen} onConfirm={() => onSubmitEdit(room.id, {
-            singleBeds: Number(singleBeds),
-            doubleBeds: Number(doubleBeds)
-          })} title='Atualizar Apartamento'
+          <AlertDialogModal key={room.id} isOpen={setAlertOpen} onConfirm={confirmEdit} title='Atualizar Apartamento'
             message={`Deseja atualizar a configuração do apartamento ${room.roomNumber}`} />
         </AlertDialog>
       </div>

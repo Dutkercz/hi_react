@@ -2,7 +2,7 @@ import { useUser } from "@/hooks/useUser"
 import AdminProductList from "./AdminProductList"
 import ProductRegistrationForm from "./ProductRegistrationForm"
 
-export default function AdminProducts() {
+const AdminProducts = () => {
   const user = useUser()
   const isAdmin = user.data?.role === "ADMIN"
 
@@ -35,3 +35,5 @@ export default function AdminProducts() {
     </section>
   )
 }
+
+export default AdminProducts

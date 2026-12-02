@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { useCheckoutSummary } from "@/hooks/useCheckout"
 import { useFormatCurrency } from "@/hooks/useFormatCurrency"
 import type { StayDetails } from "@/types/stays"
 import CheckoutConsumptionTable from "./CheckoutConsumptionTable"
@@ -10,13 +11,13 @@ const dateTimeFormat = new Intl.DateTimeFormat("pt-BR", {
   timeStyle: "short",
 })
 
-function formatDateTime(value: string | null) {
+const formatDateTime = (value: string | null) => {
   if (!value) return "—"
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? "—" : dateTimeFormat.format(date)
 }
 
-export default function CheckoutSummary({ stay }: { stay: StayDetails }) {
+const CheckoutSummary = ({ stay }: { stay: StayDetails }) => {
   const formatCurrency = useFormatCurrency()
   const {
     client,
@@ -28,16 +29,8 @@ export default function CheckoutSummary({ stay }: { stay: StayDetails }) {
     totalPrice,
     remainingPrice,
   } = stay
-  const consumptions = stay.consumptions ?? []
-  const consumptionTotal = consumptions.reduce(
-    (total, { totalPrice }) => total + totalPrice,
-    0
-  )
-  const hasCredit = remainingPrice < 0
-  const settled = stay.isPaid && remainingPrice === 0
-  const settlementMessage = hasCredit
-    ? "Devolva o crédito no card da hospedagem antes de confirmar o checkout."
-    : "Registre o pagamento no card da hospedagem antes de confirmar o checkout."
+  const { consumptions, consumptionTotal, hasCredit, settled, settlementMessage } =
+    useCheckoutSummary(stay)
 
   return (
     <div className="space-y-3">
@@ -128,3 +121,5 @@ export default function CheckoutSummary({ stay }: { stay: StayDetails }) {
     </div>
   )
 }
+
+export default CheckoutSummary
