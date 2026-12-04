@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { adminService } from "@/service/admin"
+import { axiosService } from "@/service/axiosService"
 import { productService } from "@/service/product"
 import { roomService } from "@/service/room"
 import { stayService } from "@/service/stay"
@@ -34,6 +35,106 @@ const products: BarProduct[] = [
   { id: 12, productName: "Água sem gás", price: 4, stockQuantity: 5 },
   { id: 15, productName: "Coca-Cola lata", price: 7, stockQuantity: 3 },
 ]
+
+const renderHomePage = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <HomePage />
+    </QueryClientProvider>
+  )
+}
+
+describe("Disponibilidade da tela inicial", () => {
+  beforeEach(() => {
+    session.isLogged = true
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it("exibe o aviso durante a falha e carrega os cards ao tentar novamente", async () => {
+    const rooms = vi
+      .spyOn(roomService, "getAll")
+      .mockRejectedValueOnce(new Error("Network Error"))
+      .mockResolvedValue({
+        totalRooms: 1,
+        occupiedRooms: 0,
+        availableRooms: 1,
+        roomsWithPendingPayment: 0,
+        rooms: [
+          {
+            id: 1,
+            roomNumber: "1",
+            doubleBeds: 1,
+            singleBeds: 0,
+            status: "AVAILABLE",
+            stay: null,
+          },
+        ],
+      })
+    const stock = vi.spyOn(productService, "getAll").mockResolvedValue([])
+    const user = userEvent.setup()
+    renderHomePage()
+
+    expect(screen.getByText("Carregando apartamentos…")).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Painel indisponível"
+    )
+    expect(screen.queryByText("Visão geral")).not.toBeInTheDocument()
+    expect(stock).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }))
+
+    expect(
+      await screen.findByRole("button", { name: /Apartamento 1/ })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(rooms).toHaveBeenCalledTimes(2)
+  })
+
+  it("exibe o aviso quando o servidor retorna uma página no lugar dos dados", async () => {
+    vi.spyOn(axiosService, "get").mockResolvedValue({ data: "<!doctype html>" })
+    renderHomePage()
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Painel indisponível"
+    )
+    expect(screen.queryByText("Visão geral")).not.toBeInTheDocument()
+  })
+})
+
+describe("Ordem dos apartamentos na tela inicial", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("mostra os ocupados primeiro e ordena cada grupo pelo número do apartamento", async () => {
+    session.isLogged = false
+    const roomDetails = { doubleBeds: 1, singleBeds: 0, stay: null }
+    vi.spyOn(roomService, "getAll").mockResolvedValue({
+      totalRooms: 5,
+      occupiedRooms: 2,
+      availableRooms: 2,
+      roomsWithPendingPayment: 0,
+      rooms: [
+        { ...roomDetails, id: 1, roomNumber: "11", status: "RESERVED" },
+        { ...roomDetails, id: 2, roomNumber: "10", status: "OCCUPIED" },
+        { ...roomDetails, id: 3, roomNumber: null, status: "AVAILABLE" },
+        { ...roomDetails, id: 4, roomNumber: "2", status: "OCCUPIED" },
+        { ...roomDetails, id: 5, roomNumber: "1", status: "AVAILABLE" },
+      ],
+    })
+    renderHomePage()
+
+    const cards = await screen.findAllByRole("button", { name: /^Apartamento / })
+    expect(cards).toEqual([
+      screen.getByRole("button", { name: /^Apartamento 2 Ocupado/ }),
+      screen.getByRole("button", { name: /^Apartamento 10 Ocupado/ }),
+      screen.getByRole("button", { name: /^Apartamento 1 Disponível/ }),
+      screen.getByRole("button", { name: /^Apartamento 11 Reservado/ }),
+      screen.getByRole("button", { name: /^Apartamento — Disponível/ }),
+    ])
+  })
+})
 
 describe("Consumos no card da hospedagem", () => {
   let roomStay: StayResponse
@@ -76,14 +177,7 @@ describe("Consumos no card da hospedagem", () => {
 
   const openApartment = async () => {
     const user = userEvent.setup()
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-    render(
-      <QueryClientProvider client={queryClient}>
-        <HomePage />
-      </QueryClientProvider>
-    )
+    renderHomePage()
     const openCard = () =>
       user.click(screen.getByRole("button", { name: /Apartamento 1/ }))
     await screen.findByRole("button", { name: /Apartamento 1/ })
