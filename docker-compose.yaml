@@ -1,0 +1,8 @@
+services: 
+ frontend:
+    build:
+      context: .
+      args:
+        VITE_API_URL: /api/v1
+    ports:
+      - "127.0.0.1:${HM_WEB_PORT:-3000}:80"

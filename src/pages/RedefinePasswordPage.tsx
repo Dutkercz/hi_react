@@ -52,7 +52,7 @@ const RedefinePasswordPage = ({ ...props }: React.ComponentProps<typeof Card>) =
                 name="confirmpw"
                 control={form.control}
                 render={({ field, fieldState }) => (
-                  <Field>
+                  <Field className="mt-2">
                     <FieldLabel htmlFor="confirmpw" data-invalid={fieldState.invalid}>
                       Repita sua nova senha
                     </FieldLabel>
@@ -68,9 +68,9 @@ const RedefinePasswordPage = ({ ...props }: React.ComponentProps<typeof Card>) =
                   </Field>
                 )}
               />
-              <FieldGroup>
+              <FieldGroup className="mt-2">
                 <Field>
-                  <Button disabled={isLoading} type="submit">Cadastrar</Button>
+                  <Button disabled={isLoading} type="submit">Atualizar</Button>
                 </Field>
               </FieldGroup>
             </form>

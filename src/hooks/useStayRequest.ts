@@ -85,8 +85,11 @@ export const useStayRequest = (id: number, setOpen: (v: boolean) => void) => {
             toast.success("Hospedagem registrada com sucesso")
             queryClient.invalidateQueries({ queryKey: ['rooms'] })
         },
-        onError: (error: AxiosError<BackendError>) => {
-            toast.error("Falha ao registrar hospedagem: " + error.response?.data.detail)
+        onError: (error: AxiosError<BackendError[] | BackendError>) => {
+            const data = error.response?.data
+            const detail = Array.isArray(data) ? data[0]?.detail : data?.detail
+
+            toast.error("Falha ao registrar hospedagem: " + detail )
         }
     })
 
