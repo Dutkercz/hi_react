@@ -19,11 +19,11 @@ export const useAdminRooms = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["rooms"] })
-      toast.success("Sucesso ao realizar o reembolso")
+      toast.success("Sucesso ao atualizar a configuração do apartamento")
     },
     onError: (erro: AxiosError<BackendError>) => {
       const mensagemApi = erro.response?.data?.detail || "Erro desconhecido"
-      toast.error("Erro ao realizar reembolso: " + mensagemApi)
+      toast.error("Erro ao atualizar a configuração do apartamento: " + mensagemApi)
     },
   })
 

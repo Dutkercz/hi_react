@@ -36,8 +36,10 @@ export const useDailyPricesUpdate = () => {
             toast.success("Tabela de preços atualizada com sucesso!")
             queryClient.invalidateQueries({queryKey: ["daily-prices"]})
         },
-        onError: (error : AxiosError<BackendError>) => {
-            toast.error("Erro ao atualizar a tabela de precços: " + error.response?.data.detail)
+        onError: (error : AxiosError<BackendError | BackendError[]>) => {
+            const data = error.response?.data
+            const detail = Array.isArray(data) ? data[0]?.detail : data?.detail
+            toast.error("Erro ao atualizar a tabela de precços: " + detail)
         }
     })
 
