@@ -1,25 +1,18 @@
-import { Edit } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Edit, Trash } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useAdminProductList } from "@/hooks/useAdminProductList"
 import { useFormatCurrency } from "@/hooks/useFormatCurrency"
+import { Spinner } from "../ui/spinner"
+import { Field, FieldGroup } from "../ui/field"
+import { Button } from "../ui/button"
 
 const AdminProductList = () => {
   const formatCurrency = useFormatCurrency()
-  const {
-    catalog,
-    selectedProduct,
-    stockQuantity,
-    openUpdateDialog,
-    changeUpdateDialog,
-    changeStockQuantity,
-    handleUpdateStock,
-    isPending,
-    error,
-  } = useAdminProductList()
+  const { catalog, selectedProduct, stockQuantity, openUpdateDialog, changeUpdateDialog, changeStockQuantity,
+    handleUpdateStock, isPending, error } = useAdminProductList()
 
   return (
     <Card className="self-start">
@@ -28,9 +21,9 @@ const AdminProductList = () => {
       </CardHeader>
       <CardContent>
         {catalog.isPending && (
-          <p role="status" className="text-sm text-muted-foreground">
-            Carregando produtos…
-          </p>
+          <div className="flex items-center justify-center">
+            <Spinner />
+          </div>
         )}
         {catalog.isError && (
           <div className="flex flex-wrap items-center gap-2">
@@ -52,11 +45,11 @@ const AdminProductList = () => {
           </p>
         )}
         {!!catalog.data?.length && (
-          <ul className="divide-y divide-border/70">
+          <FieldGroup className="divide-y divide-border/70 grid grid-cols-2 gap-2">
             {catalog.data.map((product) => (
-              <li
+              <Field
                 key={product.id}
-                className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                className="flex items-start justify-between rounded-lg p-2 border bg-background/60"
               >
                 <div className="min-w-0">
                   <p className="font-medium wrap-break-word">
@@ -69,19 +62,33 @@ const AdminProductList = () => {
                 <p className="shrink-0 text-sm tabular-nums">
                   {product.stockQuantity} em estoque
                 </p>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  aria-label={`Atualizar estoque de ${product.productName}`}
-                  onClick={() => openUpdateDialog(product)}
-                >
-                  <Edit />
-                  Atualizar
-                </Button>
-              </li>
+                <div className="flex items-center justify-center gap-2">
+                  <Button
+                  className="flex-1"
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={`Atualizar estoque de ${product.productName}`}
+                    onClick={() => openUpdateDialog(product)}
+                  >
+                    <Edit />
+                    Atualizar
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={`Deletar produto ${product.productName}`}
+                    onClick={() => openUpdateDialog(product)}
+                  >
+                    <Trash/>
+                    Excluir
+                  </Button>
+                </div>
+              </Field>
             ))}
-          </ul>
+          </FieldGroup>
         )}
       </CardContent>
       <Dialog

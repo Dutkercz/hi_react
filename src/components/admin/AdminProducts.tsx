@@ -27,7 +27,7 @@ const AdminProducts = () => {
 
   return (
     <section
-      className="mx-auto grid w-full max-w-5xl gap-4 p-4 lg:grid-cols-2"
+      className="mx-auto grid w-full max-w-7xl gap-4 p-4 lg:grid-cols-2"
       aria-label="Produtos e estoque"
     >
       <AdminProductList />

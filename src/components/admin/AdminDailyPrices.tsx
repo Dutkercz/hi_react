@@ -167,5 +167,4 @@ const AdminDailyPrices =  () => {
   )
 }
 
-
 export default AdminDailyPrices

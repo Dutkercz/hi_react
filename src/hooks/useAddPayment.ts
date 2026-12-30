@@ -6,6 +6,7 @@ import type { RoomResponse } from "@/types/room";
 import type { AxiosError } from "axios";
 import type { BackendError } from "@/types/backendError";
 import type { PaymentMethod, StayPayment } from "@/types/payment";
+import { useErrorResponse } from "./errorResponse";
 
 type UseAddPaymentProps = {
     room: RoomResponse,
@@ -13,7 +14,7 @@ type UseAddPaymentProps = {
 }
 
 export const useAddPayment = ({ room, setOpen }: UseAddPaymentProps) => {
-
+    const response = useErrorResponse()
     const formatCurrency = useFormatCurrency()
     const queryClient = useQueryClient()
     const remainingPrice = room.stay?.remainingPrice ?? 0
@@ -37,10 +38,7 @@ export const useAddPayment = ({ room, setOpen }: UseAddPaymentProps) => {
             setOpen(false)
         },
         onError: (error: AxiosError<BackendError[]>) => {
-            const detail = error.response?.data?.[0]?.detail
-            toast.error(detail
-                ? `Erro ao adicionar pagamento: ${detail}`
-                : "Erro ao adicionar pagamento")
+            toast.error(`Erro ao adicionar pagamento: ${response(error)}`)
         }
     })
 

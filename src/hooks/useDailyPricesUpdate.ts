@@ -8,16 +8,18 @@ import type { AxiosError } from "axios"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { useFormatCurrency } from "./useFormatCurrency"
+import { useErrorResponse } from "./errorResponse"
 
 export const useDailyPricesUpdate = () => {
     const queryClient = useQueryClient()
     const format = useFormatCurrency()
+    const response = useErrorResponse()
 
     const { data: lastDailyPrice, isLoading } = useQuery({
         queryKey: ["daily-prices"],
         queryFn: () => adminService.getDailyPrices(),
     })
-    
+
 
     const form = useForm({
         resolver: zodResolver(dailyPricesUpdateSchema),
@@ -32,14 +34,12 @@ export const useDailyPricesUpdate = () => {
 
     const updatePricesMutation = useMutation({
         mutationFn: (data: DailyPricesUpdate) => adminService.updateDailyPrices(data),
-        onSuccess:() => {
+        onSuccess: () => {
             toast.success("Tabela de preços atualizada com sucesso!")
-            queryClient.invalidateQueries({queryKey: ["daily-prices"]})
+            queryClient.invalidateQueries({ queryKey: ["daily-prices"] })
         },
-        onError: (error : AxiosError<BackendError | BackendError[]>) => {
-            const data = error.response?.data
-            const detail = Array.isArray(data) ? data[0]?.detail : data?.detail
-            toast.error("Erro ao atualizar a tabela de precços: " + detail)
+        onError: (error: AxiosError<BackendError | BackendError[]>) => {
+            toast.error("Erro ao atualizar a tabela de preços: " + response(error))
         }
     })
 
@@ -55,5 +55,5 @@ export const useDailyPricesUpdate = () => {
 
     const isUpdataLoading = updatePricesMutation.isPending
 
-    return {form, onSubmit, isUpdataLoading, isLoading, lastDailyPrice}
+    return { form, onSubmit, isUpdataLoading, isLoading, lastDailyPrice }
 }

@@ -4,9 +4,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useCreateProduct } from "@/hooks/useCreateProduct"
 import { InputNumberFormat } from "@react-input/number-format"
+import { Field, FieldError } from "../ui/field"
+import { Controller } from "react-hook-form"
 
 const ProductRegistrationForm = () => {
-  const { formRef, handleSubmit, isPending, formError } = useCreateProduct()
+  const { form, submitProduct, isLoading } = useCreateProduct()
 
   return (
     <Card className="self-start">
@@ -14,55 +16,88 @@ const ProductRegistrationForm = () => {
         <CardTitle>Cadastrar produto</CardTitle>
       </CardHeader>
       <CardContent>
-        <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-          <fieldset disabled={isPending} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={form.handleSubmit(submitProduct)} className="space-y-4">
+          <fieldset disabled={isLoading} className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2 sm:col-span-2">
-              <Label htmlFor="product-name">Nome do produto</Label>
-              <Input
-                id="product-name"
+              <Controller
+                control={form.control}
                 name="productName"
-                maxLength={100}
-                pattern={".*\\S.*"}
-                required
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <Label htmlFor="product-name" data-invalid={fieldState.invalid}>
+                      Nome do produto
+                    </Label>
+                    <Input
+                      aria-invalid={fieldState.invalid}
+                      {...field}
+                      id="product-name"
+                      name="productName"
+                      maxLength={100}
+                      pattern={".*\\S.*"}
+                      required
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="product-price">Preço unitário (R$)</Label>
-              <InputNumberFormat
-                component={Input}
-                id="product-price"
+              <Controller
+                control={form.control}
                 name="price"
-                locales="pt-BR"
-                format="currency"
-                currency="BRL"
-                maximumFractionDigits={2}
-                minimumFractionDigits={2}
-                autoComplete="off"
-                required
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <Label htmlFor="price" data-invalid={fieldState.invalid}>
+                      Preço unitário (R$)
+                    </Label>
+                    <InputNumberFormat
+                      {...field}
+                      value={field.value as string | number | undefined}
+                      aria-invalid={fieldState.invalid}
+                      component={Input}
+                      id="price"
+                      name="price"
+                      locales="pt-BR"
+                      format="currency"
+                      currency="BRL"
+                      maximumFractionDigits={2}
+                      minimumFractionDigits={2}
+                      autoComplete="off"
+                      required
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="product-stock">Estoque inicial</Label>
-              <Input
-                id="product-stock"
+              <Controller
+                control={form.control}
                 name="stockQuantity"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="2147483647"
-                step="1"
-                defaultValue="0"
-                required
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <Label htmlFor="product-stock" data-invalid={fieldState.invalid}>
+                      Estoque inicial
+                    </Label>
+                    <Input
+                      aria-invalid={fieldState.invalid}
+                      {...field}
+                      id="product-stock"
+                      name="stockQuantity"
+                      inputMode="numeric"
+                      min="0"
+                      max="2147483647"
+                      required
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
               />
+
             </div>
           </fieldset>
-          {formError && (
-            <p role="alert" className="text-sm text-destructive">
-              {formError}
-            </p>
-          )}
-          <Button type="submit" disabled={isPending}>
-            {isPending ? "Cadastrando…" : "Cadastrar produto"}
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? "Cadastrando…" : "Cadastrar produto"}
           </Button>
         </form>
       </CardContent>

@@ -4,9 +4,11 @@ import { toast } from "sonner"
 import { roomService } from "@/service/room"
 import type { BackendError } from "@/types/backendError"
 import type { RoomUpdateRequest } from "@/types/room"
+import { useErrorResponse } from "./errorResponse"
 
 export const useAdminRooms = () => {
   const queryClient = useQueryClient()
+  const errorResponse = useErrorResponse()
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["rooms"],
@@ -21,9 +23,8 @@ export const useAdminRooms = () => {
       queryClient.invalidateQueries({ queryKey: ["rooms"] })
       toast.success("Sucesso ao atualizar a configuração do apartamento")
     },
-    onError: (erro: AxiosError<BackendError>) => {
-      const mensagemApi = erro.response?.data?.detail || "Erro desconhecido"
-      toast.error("Erro ao atualizar a configuração do apartamento: " + mensagemApi)
+    onError: (erro: AxiosError<BackendError | BackendError[]>) => {
+      toast.error("Erro ao atualizar a configuração do apartamento: " + errorResponse(erro))
     },
   })
 
@@ -38,9 +39,7 @@ export const useAdminRooms = () => {
       toast.success("Sucesso ao adicionar novo Apartamento")
     },
     onError: (error: AxiosError<BackendError>) => {
-      toast.error(
-        "Erro ao adicionar apartamento: " + error.response?.data.detail
-      )
+      toast.error("Erro ao adicionar apartamento: "+ errorResponse(error))
     },
   })
 
@@ -55,7 +54,7 @@ export const useAdminRooms = () => {
       toast.success("Sucesso ao excluir Apartamento")
     },
     onError: (error: AxiosError<BackendError>) => {
-      toast.error("Erro ao excluir apartamento: " + error.response?.data.detail)
+      toast.error("Erro ao excluir apartamento: " + errorResponse(error))
     },
   })
 
@@ -66,9 +65,7 @@ export const useAdminRooms = () => {
   const rooms =
     data?.rooms
       ?.slice()
-      .sort(
-        (first, second) => Number(first.roomNumber) - Number(second.roomNumber)
-      ) ?? []
+      .sort((first, second) => Number(first.roomNumber) - Number(second.roomNumber)) ?? []
 
   return {
     rooms,
